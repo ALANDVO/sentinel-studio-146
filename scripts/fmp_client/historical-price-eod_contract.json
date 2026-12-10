@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FMP Historical Price EOD Contract",
+  "type": "object",
+  "required": ["symbol", "date", "open", "high", "low", "close", "volume"],
+  "properties": {
+    "symbol": {"type": "string"},
+    "date": {"type": "string", "format": "date"},
+    "open": {"type": "number"},
+    "high": {"type": "number"},
+    "low": {"type": "number"},
+    "close": {"type": "number"},
+    "volume": {"type": "integer"},
+    "marketCap": {"type": ["number", "null"], "description": "Optional: may be renamed or omitted per tier"},
+    "exchangeShortName": {"type": ["string", "null"], "description": "Optional: may be renamed or omitted per tier"},
+    "earnings": {"type": "array", "items": {"$ref": "#/definitions/earnings_fixture"}, "description": "Optional: may be empty or restructured"},
+    "error": {"type": "string", "description": "Present when request fails; overrides all other fields"},
+    "status": {"type": "string", "enum": ["ok", "error"], "default": "ok"}
+  },
+  "definitions": {
+    "earnings_fixture": {
+      "type": "object",
+      "required": ["date", "eps"],
+      "properties": {
+        "date": {"type": "string", "format": "date"},
+        "eps": {"type": "number"},
+        "surprisePct": {"type": ["number", "null"], "description": "Optional: may differ by tier"}
+      }
+    }
+  },
+  "tier_differences": {
+    "free": {"required": ["symbol", "date", "open", "high", "low", "close", "volume"]},
+    "paid": {"required": ["symbol", "date", "open", "high", "low", "close", "volume", "marketCap", "exchangeShortName"]}
+  }
+}
