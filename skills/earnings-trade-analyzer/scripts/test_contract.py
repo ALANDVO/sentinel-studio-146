@@ -107,3 +107,25 @@ def test_missing_required_field_drift():
         assert result == [], f"Expected empty list, got {result}"
     finally:
         ata.ZERO_RESULT_REASON = original
+
+def test_empty_fixture_has_reason():
+    "When fixture data is empty, a zero-result reason code must be emitted."
+    from analyze_earnings_trades import analyze, ZERO_RESULT_REASON
+    import analyze_earnings_trades as ata
+    original = ata.ZERO_RESULT_REASON
+    fixture_path = Path("/var/lib/alan-portfolio/workspaces/alan/sentinel-studio-146/scripts/fmp_client/earnings_fixture.jsonl")
+    try:
+        with open(fixture_path, "r") as f:
+            original_content = f.read()
+        with open(fixture_path, "w") as f:
+            f.write("")
+        ata.ZERO_RESULT_REASON = None
+        result, reason = analyze()
+        assert reason == "no_earnings_data", f"Expected no_earnings_data, got {reason!r}"
+        assert len(result) == 0, f"Expected 0 candidates, got {len(result)}"
+        assert ata.ZERO_RESULT_REASON == "no_earnings_data", f"Expected ZERO_RESULT_REASON=no_earnings_data, got {ata.ZERO_RESULT_REASON!r}"
+    finally:
+        with open(fixture_path, "w") as f:
+            f.write(original_content)
+        ata.ZERO_RESULT_REASON = original
+
