@@ -108,6 +108,20 @@ def test_missing_required_field_drift():
     finally:
         ata.ZERO_RESULT_REASON = original
 
+def test_type_mismatch_eps_fails_contract():
+    """If a provider sends eps as a string instead of a number, the contract must fail."""
+    record = {"date": "2024-03-31", "eps": "2.14", "surprisePct": 5.7}  # eps as string
+    ok, reason = validate_earnings_contract(record, EARNINGS_CONTRACT)
+    assert not ok, f"Type mismatch should cause contract failure, got ok={ok}, reason={reason}"
+
+
+def test_type_mismatch_surprisePct_fails_contract():
+    """If a provider sends surprisePct as a string instead of a number, the contract must fail."""
+    record = {"date": "2024-03-31", "eps": 2.14, "surprisePct": "5.7"}  # surprisePct as string
+    ok, reason = validate_earnings_contract(record, EARNINGS_CONTRACT)
+    assert not ok, f"Type mismatch should cause contract failure, got ok={ok}, reason={reason}"
+
+
 def test_empty_fixture_has_reason():
     "When fixture data is empty, a zero-result reason code must be emitted."
     from analyze_earnings_trades import analyze, ZERO_RESULT_REASON
